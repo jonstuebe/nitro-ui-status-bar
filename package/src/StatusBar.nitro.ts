@@ -13,9 +13,9 @@ export type StatusBarContent = 'light' | 'dark'
 export type StatusBarAnimation = 'none' | 'fade' | 'slide'
 
 /**
- * The app's one status bar appearance. Apps own a single window, so the
- * appearance is app-wide; the JavaScript side decides which screen's request
- * wins and sends the result here.
+ * The app's one status bar appearance. NitroUI apps own a single window, so
+ * the appearance is app-wide; `src/index.ts` merges every request and sends
+ * the result here.
  */
 @iOS({ language: 'swift', implementation: { className: 'HybridStatusBar' } })
 @Android({ language: 'kotlin', implementation: { className: 'HybridStatusBar' } })
@@ -24,7 +24,7 @@ export declare class StatusBar extends HybridObject {
   /**
    * Shows the status bar with `content`, or hides it. `animation` is the
    * transition to use for a change of `hidden`; style changes fade unless
-   * it's `none`. Throws when there's no window (iOS) or Activity (Android).
+   * it's `none`. Without an Activity yet (Android) it's applied when one attaches.
    */
   apply(content: StatusBarContent, hidden: boolean, animation: StatusBarAnimation): void
   /** Gives the status bar back to the platform's default: shown, following the color scheme. */

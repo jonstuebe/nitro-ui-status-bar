@@ -56,11 +56,11 @@ export interface StatusBarProps {
 // Errors
 
 /**
- * - `NO_WINDOW`: iOS has no window yet, or Android has no Activity; the
- *   request is kept and applied when one attaches on Android.
- * - `UNKNOWN`: any other native failure.
+ * - `UNKNOWN`: the native module threw. Neither platform throws for a missing
+ *   window or Activity: iOS applies to the windows that exist, and Android
+ *   applies the request when an Activity attaches.
  */
-export type StatusBarErrorCode = 'NO_WINDOW' | 'UNKNOWN'
+export type StatusBarErrorCode = 'UNKNOWN'
 
 /** Every failure from this package. `message` is the native reason. */
 export class StatusBarError extends Error {
@@ -140,9 +140,7 @@ const nativeReason = (error: unknown): string => {
 
 const toError = (error: unknown): StatusBarError => {
   if (error instanceof StatusBarError) return error
-  const reason = nativeReason(error)
-  const code: StatusBarErrorCode = /window|activity/i.test(reason) ? 'NO_WINDOW' : 'UNKNOWN'
-  return new StatusBarError(code, reason)
+  return new StatusBarError('UNKNOWN', nativeReason(error))
 }
 
 // NitroUI's TypeScript config has no DOM lib, so `console` is reached through globalThis.
