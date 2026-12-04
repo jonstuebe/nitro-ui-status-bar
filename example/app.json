@@ -1,0 +1,6 @@
+{
+  "name": "StatusBarExample",
+  "modules": [
+    "Modules/*"
+  ]
+}
