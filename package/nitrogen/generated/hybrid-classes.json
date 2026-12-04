@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "StatusBar": {
+      "android": {
+        "implementation": {
+          "className": "HybridStatusBar"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridStatusBar"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

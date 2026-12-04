@@ -1,0 +1,23 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": [
+    "nitroui",
+    "statusbar"
+  ],
+  "apple": {
+    "moduleName": "NitroStatusBar"
+  },
+  "android": {
+    "namespace": [
+      "nitroui",
+      "statusbar"
+    ],
+    "cxxLibName": "NitroStatusBar"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
