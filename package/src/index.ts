@@ -28,7 +28,8 @@ export type StatusBarStyle = 'auto' | 'inverted' | 'light' | 'dark'
 
 /**
  * How the status bar shows and hides, and whether a style change fades
- * (any value but `none`). iOS only: Android always uses its own transition.
+ * (any value but `none`). iOS only: Android always uses its own transition,
+ * and iPhones with a Dynamic Island draw `slide` as a fade.
  */
 export type StatusBarAnimation = 'none' | 'fade' | 'slide'
 
@@ -193,10 +194,15 @@ const sync = (animationOverride?: StatusBarAnimation): void => {
 }
 
 const setNow = async (request: Request): Promise<void> => {
+  const before = { fallback, pending, componentsChanged }
   pending = merge([pending ?? {}, request])
   try {
     sync()
   } catch (error) {
+    // Drop the rejected request, so it doesn't fail every later call.
+    fallback = before.fallback
+    pending = before.pending
+    componentsChanged = before.componentsChanged
     throw toError(error)
   }
 }
@@ -206,7 +212,8 @@ const setNow = async (request: Request): Promise<void> => {
 /**
  * Sets the status bar's style now, as Expo's `setStatusBarStyle`. With
  * `animated`, the change fades (iOS). Mounted components win again from
- * their next change on. Rejects with a {@linkcode StatusBarError}.
+ * their next change on. Rejects with a {@linkcode StatusBarError}, and a rejected
+ * call changes nothing.
  */
 export function setStatusBarStyle(style: StatusBarStyle, animated = false): Promise<void> {
   return setNow({ style, animation: animated ? 'fade' : 'none' })
@@ -215,7 +222,8 @@ export function setStatusBarStyle(style: StatusBarStyle, animated = false): Prom
 /**
  * Hides or shows the status bar now, as Expo's `setStatusBarHidden`, with
  * `animation` (iOS; default `none`). Mounted components win again from their
- * next change on. Rejects with a {@linkcode StatusBarError}.
+ * next change on. Rejects with a {@linkcode StatusBarError}, and a rejected
+ * call changes nothing.
  */
 export function setStatusBarHidden(hidden: boolean, animation: StatusBarAnimation = 'none'): Promise<void> {
   return setNow({ hidden, animation })

@@ -103,7 +103,7 @@ Unset props defer to earlier components and the setters. The component renders n
 function setStatusBarStyle(style: StatusBarStyle, animated?: boolean): Promise<void>
 ```
 
-Sets the style now. With `animated` (default `false`), the change fades on iOS. Rejects with a `StatusBarError`.
+Sets the style now. With `animated` (default `false`), the change fades on iOS. Rejects with a `StatusBarError`; a rejected call changes nothing.
 
 ### `setStatusBarHidden(hidden, animation?)`
 
@@ -111,7 +111,7 @@ Sets the style now. With `animated` (default `false`), the change fades on iOS. 
 function setStatusBarHidden(hidden: boolean, animation?: StatusBarAnimation): Promise<void>
 ```
 
-Hides or shows the status bar now, with `animation` on iOS (default `'none'`). Rejects with a `StatusBarError`.
+Hides or shows the status bar now, with `animation` on iOS (default `'none'`). Rejects with a `StatusBarError`; a rejected call changes nothing.
 
 ### `resetStatusBar(animation?)`
 
@@ -143,7 +143,7 @@ The content color a style means in a color scheme: `auto` is `dark` in light mod
 /** auto follows the color scheme, live; inverted is its opposite; light/dark are the content's color. */
 type StatusBarStyle = 'auto' | 'inverted' | 'light' | 'dark'
 
-/** iOS only; Android always uses its own transition. */
+/** iOS only; Android always uses its own transition. iPhones with a Dynamic Island draw slide as a fade. */
 type StatusBarAnimation = 'none' | 'fade' | 'slide'
 
 /** light: light content for a dark background; dark: dark content for a light one. */
