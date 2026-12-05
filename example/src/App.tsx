@@ -81,6 +81,8 @@ function StatusBarDemo() {
   const [hidden, setHidden] = useState(false)
   const [animation, setAnimation] = useState<StatusBarAnimation>('fade')
   const [inner, setInner] = useState(false)
+  const [outer, setOuter] = useState(true)
+  const [invalid, setInvalid] = useState(false)
   const [result, setResult] = useState('No setter called yet.')
   const [appearance, setAppearance] = useState<StatusBarAppearance | null>(null)
 
@@ -94,7 +96,11 @@ function StatusBarDemo() {
     )
   }
 
-  const asked = hidden
+  const asked = !outer
+    ? inner
+      ? 'shown, light content from the inner component only'
+      : 'nothing (no component mounted)'
+    : hidden
     ? `hidden (${animation})`
     : `shown, ${resolveStatusBarStyle(inner ? 'light' : style, colorScheme)} content${inner ? ' from the inner component' : ''}`
 
@@ -104,14 +110,23 @@ function StatusBarDemo() {
         layout={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20, paddingHorizontal: 20, gap: 10 }}
       >
         {/* This screen's request: being mounted is what applies it. */}
-        <StatusBar
-          style={style}
-          hidden={hidden}
-          hideTransitionAnimation={animation}
-          onError={(error) => setResult(`<StatusBar /> failed: ${describeError(error)}`)}
-        />
+        {outer ? (
+          <StatusBar
+            style={style}
+            hidden={hidden}
+            hideTransitionAnimation={animation}
+            onError={(error) => setResult(`<StatusBar /> failed: ${describeError(error)}`)}
+          />
+        ) : null}
         {/* Mounted later, so it wins for the prop it sets (style) while it's here. */}
         {inner ? <StatusBar style="light" animated /> : null}
+        {/* Invalid input from untyped JS: native rejects it and onError reports it. */}
+        {invalid ? (
+          <StatusBar
+            style={'sideways' as StatusBarStyle}
+            onError={(error) => setResult(`Invalid <StatusBar /> onError: ${describeError(error)}`)}
+          />
+        ) : null}
 
         <Text fontSize={28} color={0x0a84ffff}>
           nitro-ui-status-bar
@@ -142,6 +157,11 @@ function StatusBarDemo() {
           <Button label={inner ? 'Unmount inner (light)' : 'Mount inner (light)'} onPress={() => setInner((i) => !i)} />
         </Row>
 
+        <Section title="THIS SCREEN'S COMPONENT" />
+        <Row>
+          <Button label={outer ? 'Unmount screen component' : 'Mount screen component'} onPress={() => setOuter((o) => !o)} />
+        </Row>
+
         <Section title="SETTERS: APPLY NOW, UNTIL THE NEXT COMPONENT CHANGE" />
         <Row>
           <Button label="Dark now" onPress={() => run("setStatusBarStyle('dark', true)", () => setStatusBarStyle('dark', true))} />
@@ -162,11 +182,39 @@ function StatusBarDemo() {
           <Button label="Read appearance" onPress={() => setAppearance(getStatusBarAppearance())} />
         </Row>
 
+        <Section title="INVALID INPUT (UNTYPED JS)" />
+        <Row>
+          <Button
+            label="Bad style"
+            onPress={() => run("setStatusBarStyle('sideways')", () => setStatusBarStyle('sideways' as StatusBarStyle))}
+          />
+          <Button
+            label="Bad animation"
+            onPress={() =>
+              run("setStatusBarHidden(true, 'spin')", () => setStatusBarHidden(true, 'spin' as StatusBarAnimation))
+            }
+          />
+        </Row>
+        <Row>
+          <Button
+            label={invalid ? 'Unmount invalid component' : 'Mount invalid component'}
+            onPress={() => setInvalid((i) => !i)}
+          />
+        </Row>
+
         <Section title="STATE" />
         <Line text={`Components ask for: ${asked}.`} />
         <Line text={`Native was last given: ${describeAppearance(appearance)}.`} />
         <Line text={`Color scheme: ${colorScheme}.`} />
         <Line text={result} />
+
+        <Section title="resolveStatusBarStyle(style, scheme)" />
+        {styles.map((s) => (
+          <Line
+            key={s}
+            text={`${s}: light→${resolveStatusBarStyle(s, 'light')}, dark→${resolveStatusBarStyle(s, 'dark')}`}
+          />
+        ))}
       </ScrollViewContent>
     </ScrollView>
   )
